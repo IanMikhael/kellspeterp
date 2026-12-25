@@ -9,7 +9,9 @@
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "format": "prettier --write .",
-    "test": "turbo test"
+    "test": "turbo test",
+    "db:seed:dev": "pnpm --filter @kells/api db:seed:dev",
+    "db:seed:dry-run": "pnpm --filter @kells/api db:seed:dry-run"
   },
   "keywords": [],
   "author": "",
