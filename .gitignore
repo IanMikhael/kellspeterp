@@ -1,10 +1,32 @@
+# Dependencies
 node_modules
 .pnpm-store
+
+# Environment & Secrets (NEVER commit real secrets)
 .env
-.env.local
-.env.*.local
-dist
+.env.*
+!.env.example
+!**/.env.example
+
+# Build & Cache outputs
 .next
 out
+dist
+build
+.turbo
+coverage
+*.tsbuildinfo
+
+# Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & Editor
 .DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
