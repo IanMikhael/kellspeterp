@@ -8,7 +8,7 @@ export interface HealthResponse {
   service: string;
   check: 'live' | 'ready';
   timestamp: string;
-  dependencies: {
+  dependencies?: {
     database: DatabaseStatus;
   };
 }
@@ -26,9 +26,6 @@ export class HealthService {
       service: this.serviceName,
       check: 'live',
       timestamp: new Date().toISOString(),
-      dependencies: {
-        database: 'not_configured',
-      },
     };
   }
 
