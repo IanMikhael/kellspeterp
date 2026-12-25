@@ -13,8 +13,8 @@ export class HealthController {
   }
 
   @Get('ready')
-  getReady(@Res() res: Response): void {
-    const payload = this.healthService.getReadiness();
+  async getReady(@Res() res: Response): Promise<void> {
+    const payload = await this.healthService.getReadiness();
     const statusCode =
       payload.status === 'ok'
         ? HttpStatus.OK

@@ -1,4 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+
+export type DatabaseStatus = 'up' | 'down' | 'not_configured';
 
 export interface HealthResponse {
   status: 'ok' | 'not_ready';
@@ -6,7 +9,7 @@ export interface HealthResponse {
   check: 'live' | 'ready';
   timestamp: string;
   dependencies: {
-    database: 'not_configured';
+    database: DatabaseStatus;
   };
 }
 
@@ -14,6 +17,8 @@ export interface HealthResponse {
 export class HealthService {
   private readonly serviceName = 'kells-pet-erp-api';
   private isReady = true;
+
+  constructor(private readonly prisma: PrismaService) {}
 
   getLiveness(): HealthResponse {
     return {
@@ -27,14 +32,17 @@ export class HealthService {
     };
   }
 
-  getReadiness(): HealthResponse {
+  async getReadiness(): Promise<HealthResponse> {
+    const database = await this.prisma.checkReadiness();
+    const ready = this.isReady && database !== 'down';
+
     return {
-      status: this.isReady ? 'ok' : 'not_ready',
+      status: ready ? 'ok' : 'not_ready',
       service: this.serviceName,
       check: 'ready',
       timestamp: new Date().toISOString(),
       dependencies: {
-        database: 'not_configured',
+        database,
       },
     };
   }
