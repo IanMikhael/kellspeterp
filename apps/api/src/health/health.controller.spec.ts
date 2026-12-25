@@ -53,6 +53,7 @@ describe('HealthController', () => {
         check: 'live',
       }),
     );
+    expect(res.json.mock.calls[0][0]).not.toHaveProperty('dependencies');
     expect(prismaMock.checkReadiness).not.toHaveBeenCalled();
   });
 
