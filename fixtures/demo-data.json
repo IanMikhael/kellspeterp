@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "generatedFor": "KELLS Pet ERP K01.02",
+    "isFictional": true,
+    "currency": "IDR"
+  },
+  "tenants": [
+    {
+      "id": "tnt-a",
+      "name": "Klinik Satwa Bahagia",
+      "subdomain": "satwa-bahagia",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "tnt-b",
+      "name": "Happy Paws Clinic",
+      "subdomain": "happy-paws",
+      "status": "ACTIVE"
+    }
+  ],
+  "branches": [
+    { "id": "br-a1", "tenantId": "tnt-a", "name": "Cabang Utama Bandung", "timezone": "Asia/Jakarta" },
+    { "id": "br-a2", "tenantId": "tnt-a", "name": "Cabang Cimahi", "timezone": "Asia/Jakarta" },
+    { "id": "br-b1", "tenantId": "tnt-b", "name": "Cabang Utama Jakarta", "timezone": "Asia/Jakarta" }
+  ],
+  "users": [
+    { "id": "usr-super", "tenantId": null, "branchIds": [], "name": "Admin Platform", "email": "super@rundev.test", "role": "SUPER_ADMIN", "permissions": ["tenant.create", "subscription.manage"] },
+    { "id": "usr-a-owner", "tenantId": "tnt-a", "branchIds": ["br-a1", "br-a2"], "name": "Rina Pratama", "email": "rina@satwabahagia.test", "role": "OWNER", "permissions": ["branch.manage", "staff.manage", "report.view"] },
+    { "id": "usr-a1-mgr", "tenantId": "tnt-a", "branchIds": ["br-a1"], "name": "Dimas Santoso", "email": "dimas@satwabahagia.test", "role": "BRANCH_MANAGER", "permissions": ["refund.approve", "stock.adjust", "shift.close"] },
+    { "id": "usr-a1-rcp", "tenantId": "tnt-a", "branchIds": ["br-a1"], "name": "Sinta Wijaya", "email": "sinta@satwabahagia.test", "role": "RECEPTIONIST", "permissions": ["customer.create", "pet.create", "visit.create"] },
+    { "id": "usr-a1-vet", "tenantId": "tnt-a", "branchIds": ["br-a1"], "name": "drh. Nadia Putri", "email": "nadia@satwabahagia.test", "role": "VETERINARIAN", "permissions": ["medical.write", "medical.sign", "prescription.issue"] },
+    { "id": "usr-a1-csh", "tenantId": "tnt-a", "branchIds": ["br-a1"], "name": "Agung Setiawan", "email": "agung@satwabahagia.test", "role": "CASHIER", "permissions": ["invoice.issue", "invoice.pay", "retail.handover"] },
+    { "id": "usr-a2-csh", "tenantId": "tnt-a", "branchIds": ["br-a2"], "name": "Tara Kusuma", "email": "tara@satwabahagia.test", "role": "CASHIER", "permissions": ["invoice.issue", "invoice.pay", "retail.handover"] },
+    { "id": "usr-b1-vet", "tenantId": "tnt-b", "branchIds": ["br-b1"], "name": "drh. Kevin Halim", "email": "kevin@happypaws.test", "role": "VETERINARIAN", "permissions": ["medical.write", "medical.sign", "prescription.issue"] },
+    { "id": "usr-b1-csh", "tenantId": "tnt-b", "branchIds": ["br-b1"], "name": "Maya Lestari", "email": "maya@happypaws.test", "role": "CASHIER", "permissions": ["invoice.issue", "invoice.pay", "retail.handover"] }
+  ],
+  "customers": [
+    { "id": "cust-a-001", "tenantId": "tnt-a", "name": "Budi", "phone": "081200000101", "email": "budi.a@example.test" },
+    { "id": "cust-a-002", "tenantId": "tnt-a", "name": "Dewi", "phone": "081200000102", "email": "dewi.a@example.test" },
+    { "id": "cust-b-001", "tenantId": "tnt-b", "name": "Budi", "phone": "081200000201", "email": "budi.b@example.test" }
+  ],
+  "pets": [
+    { "id": "pet-a-001", "tenantId": "tnt-a", "primaryGuardianId": "cust-a-001", "name": "Milo", "species": "CAT", "breed": "Domestik", "sex": "MALE" },
+    { "id": "pet-a-002", "tenantId": "tnt-a", "primaryGuardianId": "cust-a-002", "name": "Luna", "species": "DOG", "breed": "Poodle", "sex": "FEMALE" },
+    { "id": "pet-b-001", "tenantId": "tnt-b", "primaryGuardianId": "cust-b-001", "name": "Milo", "species": "CAT", "breed": "British Shorthair", "sex": "MALE" }
+  ],
+  "services": [
+    { "id": "svc-a-001", "tenantId": "tnt-a", "code": "CONS-GEN", "name": "Konsultasi Dokter Umum", "price": 100000 },
+    { "id": "svc-b-001", "tenantId": "tnt-b", "code": "CONS-GEN", "name": "Konsultasi Dokter Umum", "price": 120000 }
+  ],
+  "products": [
+    {
+      "id": "prd-a-001",
+      "tenantId": "tnt-a",
+      "branchId": "br-a1",
+      "sku": "SKU-VIT-001",
+      "name": "Vitamin Kucing VitalPet 30ml",
+      "unit": "BOTOL",
+      "batchCode": "BATCH-2026-A1",
+      "price": 50000,
+      "initialStock": 10
+    },
+    {
+      "id": "prd-a-002",
+      "tenantId": "tnt-a",
+      "branchId": "br-a1",
+      "sku": "SKU-MED-002",
+      "name": "Obat Cacing Kucing (Unit Terakhir)",
+      "unit": "TABLET",
+      "batchCode": "BATCH-2026-A2",
+      "price": 25000,
+      "initialStock": 1
+    }
+  ],
+  "simulation": {
+    "visit": {
+      "id": "visit-a-001",
+      "tenantId": "tnt-a",
+      "branchId": "br-a1",
+      "petId": "pet-a-001",
+      "customerId": "cust-a-001",
+      "vetId": "usr-a1-vet",
+      "status": "DONE",
+      "complaint": "Pemeriksaan rutin dan vitamin"
+    },
+    "encounter": {
+      "id": "enc-a-001",
+      "tenantId": "tnt-a",
+      "visitId": "visit-a-001",
+      "status": "SIGNED",
+      "soap": {
+        "subjective": "Milo nafsu makan baik, pemilik minta pemeriksaan rutin.",
+        "objective": "Berat 4.2 kg, suhu 38.4 C, kondisi umum baik.",
+        "assessment": "Sehat.",
+        "plan": "Berikan vitamin harian 1 botol."
+      }
+    },
+    "prescription": {
+      "id": "rx-a-001",
+      "tenantId": "tnt-a",
+      "encounterId": "enc-a-001",
+      "productId": "prd-a-001",
+      "qty": 1,
+      "unit": "BOTOL",
+      "status": "DISPENSED"
+    },
+    "stockMovement": {
+      "id": "smov-a-001",
+      "tenantId": "tnt-a",
+      "branchId": "br-a1",
+      "productId": "prd-a-001",
+      "qtyDelta": -1,
+      "reason": "RETAIL_HANDOVER",
+      "referenceId": "rx-a-001",
+      "expectedEndingStock": 9
+    },
+    "invoice": {
+      "id": "inv-a-001",
+      "tenantId": "tnt-a",
+      "branchId": "br-a1",
+      "visitId": "visit-a-001",
+      "payerCustomerId": "cust-a-001",
+      "lines": [
+        { "sourceId": "svc-a-001", "name": "Konsultasi Dokter Umum", "qty": 1, "unitPrice": 100000, "subtotal": 100000 },
+        { "sourceId": "prd-a-001", "name": "Vitamin Kucing VitalPet 30ml", "qty": 1, "unitPrice": 50000, "subtotal": 50000 }
+      ],
+      "total": 150000,
+      "paid": 150000,
+      "balance": 0,
+      "status": "PAID"
+    },
+    "payment": {
+      "id": "pay-a-001",
+      "tenantId": "tnt-a",
+      "invoiceId": "inv-a-001",
+      "amount": 150000,
+      "method": "CASH",
+      "idempotencyKey": "idem-pay-a-001",
+      "receivedBy": "usr-a1-csh"
+    }
+  },
+  "isolationExpectedResults": [
+    { "id": "ISO-01", "actor": "usr-b1-vet", "target": "search?q=Milo", "expected": "ONLY_TENANT_B_MILO" },
+    { "id": "ISO-02", "actor": "usr-b1-csh", "target": "inv-a-001", "expected": "DENIED_404" },
+    { "id": "ISO-03", "actor": "usr-a2-csh", "target": "inv-a-001", "expected": "DENIED_403_OR_404" },
+    { "id": "ISO-04", "actor": "app_runtime_no_context", "target": "customers", "expected": "ZERO_ROWS_AND_INSERT_DENIED" }
+  ]
+}
