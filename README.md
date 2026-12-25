@@ -13,7 +13,7 @@ SaaS ERP multi-tenant untuk klinik hewan, pet shop, grooming, dan pet hotel. Dib
 
 ## Prasyarat Environment
 
-- **Node.js:** `22.22.2` (LTS) — lihat `.nvmrc`
+- **Node.js:** `24.24.0` (LTS) — lihat `.nvmrc`
 - **pnpm:** `12.30.1` — dikunci melalui `packageManager` di `package.json`
 
 ## Struktur Folder
