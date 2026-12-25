@@ -18,7 +18,7 @@ export async function withTenantTransaction<T>(
     throw new Error(`Invalid tenantId UUID format: ${tenantId}`);
   }
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     await tx.$executeRaw`SELECT set_config('app.tenant_id', ${tenantId}, true)`;
     return fn(tx);
   }, options);
