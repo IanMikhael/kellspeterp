@@ -1,28 +1,55 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE_NAME } from "./lib/auth/session";
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+const SESSION_COOKIE = "kells_sid";
+const BASE_DOMAIN = (process.env.TENANT_BASE_DOMAIN || "localhost").trim().toLowerCase();
+const RESERVED_SUBDOMAINS = new Set([
+  "www",
+  "api",
+  "admin",
+  "app",
+  "auth",
+  "static",
+  "cdn",
+  "mail",
+  "staging",
+  "dev",
+]);
+const SUBDOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
-  if (pathname.startsWith("/dashboard")) {
-    const hasCookie = request.cookies.has(SESSION_COOKIE_NAME);
-    if (!hasCookie) {
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("next", pathname);
-      const redirectRes = NextResponse.redirect(loginUrl);
-      redirectRes.headers.set("Cache-Control", "no-store, private");
-      return redirectRes;
+export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const rawHost = (request.headers.get("host") || "").trim().toLowerCase();
+  const host = rawHost.replace(/:\d+$/, "").replace(/\.$/, "");
+
+  const isBaseHost = host === BASE_DOMAIN || host === "127.0.0.1";
+  if (!isBaseHost && host) {
+    const suffix = `.${BASE_DOMAIN}`;
+    if (!host.endsWith(suffix)) {
+      return NextResponse.rewrite(new URL("/tenant-not-found", request.url), { status: 404 });
     }
-
-    // Keberadaan cookie BUKAN bukti sesi valid; verifikasi server-side tetap dilakukan di page.tsx
-    const res = NextResponse.next();
-    res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    return res;
+    const slug = host.slice(0, -suffix.length);
+    if (!slug || slug.includes(".") || !SUBDOMAIN_RE.test(slug) || RESERVED_SUBDOMAINS.has(slug)) {
+      return NextResponse.rewrite(new URL("/tenant-not-found", request.url), { status: 404 });
+    }
   }
 
-  return NextResponse.next();
+  if (pathname.startsWith("/dashboard")) {
+    const sid = request.cookies.get(SESSION_COOKIE)?.value;
+    if (!sid) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("next", pathname + search);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
+  const response = NextResponse.next();
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/api/")) {
+    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  }
+  return response;
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

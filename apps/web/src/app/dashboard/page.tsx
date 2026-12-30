@@ -1,4 +1,5 @@
-import { cookies } from "next/headers";
+import { resolveTenantByHost } from "@/lib/tenant/resolver";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ShieldCheck, CheckCircle2, PawPrint } from "lucide-react";
 import { API_BASE_URL, SESSION_COOKIE_NAME } from "@/lib/auth/session";
@@ -13,6 +14,8 @@ interface AuthMeResponse {
 }
 
 export default async function DashboardPage() {
+  const hdrs = await headers();
+  const tenant = await resolveTenantByHost(hdrs.get("host") || "");
   const cookieStore = await cookies();
   const sessionId = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!sessionId) {
@@ -52,6 +55,11 @@ export default async function DashboardPage() {
           </div>
           <LogoutButton />
         </div>
+        {tenant ? (
+          <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700">
+            {tenant.name}
+          </span>
+        ) : null}
       </header>
 
       <div className="mx-auto max-w-5xl px-6 py-12">

@@ -1,8 +1,13 @@
+export const instant = false;
+import { resolveTenantByHost } from "@/lib/tenant/resolver";
+import { headers } from "next/headers";
 import { Suspense } from "react";
 import { ShieldCheck, PawPrint } from "lucide-react";
 import { LoginForm } from "./login-form";
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const hdrs = await headers();
+  const tenant = await resolveTenantByHost(hdrs.get("host") || "");
   return (
     <main className="grid min-h-screen grid-cols-1 bg-slate-50 lg:grid-cols-12">
       {/* Brand Panel */}
@@ -63,7 +68,13 @@ export default function LoginPage() {
 
           <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
             <Suspense fallback={<div className="h-52 animate-pulse rounded-xl bg-slate-100" />}>
-              <LoginForm />
+              {tenant ? (
+          <div className="mb-4 rounded-xl border border-teal-100 bg-teal-50/70 px-4 py-2.5 text-center">
+            <p className="text-xs font-medium uppercase tracking-wide text-teal-700">Workspace Klinik</p>
+            <p className="text-sm font-semibold text-slate-900">{tenant.name}</p>
+          </div>
+        ) : null}
+        <LoginForm />
             </Suspense>
           </div>
 

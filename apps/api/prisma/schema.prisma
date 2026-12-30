@@ -68,3 +68,15 @@ model AuthIdentity {
 
   @@map("auth_identities")
 }
+
+model TenantMembership {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  supabaseUserId String   @map("supabase_user_id") @db.Uuid
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, supabaseUserId], map: "uq_tenant_memberships_tenant_user")
+  @@map("tenant_memberships")
+}
