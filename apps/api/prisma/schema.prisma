@@ -22,6 +22,7 @@ model Tenant {
 }
 
 model Branch {
+  membershipRoleBranches MembershipRoleBranch[]
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tenantId  String   @map("tenant_id") @db.Uuid
   code      String   @db.VarChar(32)
@@ -70,6 +71,7 @@ model AuthIdentity {
 }
 
 model TenantMembership {
+  membershipRoles MembershipRole[]
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tenantId       String   @map("tenant_id") @db.Uuid
   supabaseUserId String   @map("supabase_user_id") @db.Uuid
@@ -78,5 +80,110 @@ model TenantMembership {
   updatedAt      DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
 
   @@unique([tenantId, supabaseUserId], map: "uq_tenant_memberships_tenant_user")
+  @@unique([tenantId, id], map: "uq_tenant_memberships_tenant_id_id")
   @@map("tenant_memberships")
+}
+
+
+enum RoleScope {
+  PLATFORM
+  TENANT
+
+  @@map("role_scope")
+}
+
+model Role {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code               String    @unique(map: "uq_roles_code")
+  name               String
+  scope              RoleScope
+  allBranchesDefault Boolean   @default(false) @map("all_branches_default")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  permissions       RolePermission[]
+  membershipRoles   MembershipRole[]
+  platformUserRoles PlatformUserRole[]
+
+  @@unique([id, scope], map: "uq_roles_id_scope")
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String   @unique(map: "uq_permissions_code")
+  module      String
+  description String
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String   @map("role_id") @db.Uuid
+  permissionId String   @map("permission_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_role_permissions_role")
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_role_permissions_permission")
+
+  @@id([roleId, permissionId], map: "pk_role_permissions")
+  @@map("role_permissions")
+}
+
+model MembershipRole {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  membershipId String    @map("membership_id") @db.Uuid
+  roleId       String    @map("role_id") @db.Uuid
+  roleScope    RoleScope @default(TENANT) @map("role_scope")
+  allBranches  Boolean   @default(false) @map("all_branches")
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  membership TenantMembership       @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction, map: "fk_membership_roles_membership")
+  role       Role                   @relation(fields: [roleId, roleScope], references: [id, scope], onDelete: Restrict, onUpdate: NoAction, map: "fk_membership_roles_role_scope")
+  branches   MembershipRoleBranch[]
+
+  @@unique([tenantId, membershipId, roleId], map: "uq_membership_roles_tenant_member_role")
+  @@unique([tenantId, id], map: "uq_membership_roles_tenant_id_id")
+  @@index([tenantId, membershipId, isActive], map: "idx_membership_roles_lookup")
+  @@map("membership_roles")
+}
+
+model MembershipRoleBranch {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String   @map("tenant_id") @db.Uuid
+  membershipRoleId String   @map("membership_role_id") @db.Uuid
+  branchId         String   @map("branch_id") @db.Uuid
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  membershipRole MembershipRole @relation(fields: [tenantId, membershipRoleId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction, map: "fk_mrb_membership_role")
+  branch         Branch         @relation(fields: [tenantId, branchId], references: [tenantId, id], onDelete: Cascade, onUpdate: NoAction, map: "fk_mrb_branch")
+
+  @@unique([tenantId, membershipRoleId, branchId], map: "uq_mrb_tenant_role_branch")
+  @@index([tenantId, branchId, isActive], map: "idx_mrb_lookup")
+  @@map("membership_role_branches")
+}
+
+model PlatformUserRole {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  supabaseUserId String    @map("supabase_user_id") @db.Uuid
+  roleId         String    @map("role_id") @db.Uuid
+  roleScope      RoleScope @default(PLATFORM) @map("role_scope")
+  isActive       Boolean   @default(true) @map("is_active")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  role Role @relation(fields: [roleId, roleScope], references: [id, scope], onDelete: Restrict, onUpdate: NoAction, map: "fk_platform_user_roles_role_scope")
+
+  @@unique([supabaseUserId, roleId], map: "uq_platform_user_roles_user_role")
+  @@index([supabaseUserId, isActive], map: "idx_platform_user_roles_lookup")
+  @@map("platform_user_roles")
 }
